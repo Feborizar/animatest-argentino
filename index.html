@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animatest Argentino</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+
+  :root {
+    --cyan: #00e5ff;
+    --white: #ffffff;
+    --dark: #0a0a1a;
+    --pixel-border: 4px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'VT323', monospace;
+    background: var(--dark);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Fondo animado diagonal celeste y blanco */
+  .bg-stripes {
+    position: fixed;
+    top: -100%;
+    left: -100%;
+    width: 300%;
+    height: 300%;
+    z-index: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      45deg,
+      #00cfff 0px,
+      #00cfff 28px,
+      #ffffff 28px,
+      #ffffff 56px
+    );
+    opacity: 0.13;
+    animation: moveStripes 4s linear infinite;
+  }
+
+  @keyframes moveStripes {
+    0%   { transform: translate(0, 0); }
+    100% { transform: translate(56px, 56px); }
+  }
+
+  /* Contenedor principal */
+  #app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 700px;
+    animation: fadeIn 0.4s ease;
+  }
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Pixel box */
+  .pixel-box {
+    background: #0a0a1a;
+    border: 4px solid var(--cyan);
+    box-shadow:
+      8px 8px 0 #003a52,
+      inset 0 0 0 2px #003a52;
+    padding: 28px 24px;
+    image-rendering: pixelated;
+  }
+
+  /* MENÚ */
+  #screen-menu {
+    text-align: center;
+  }
+
+  .menu-frame {
+    border: 4px solid var(--cyan);
+    box-shadow: 8px 8px 0 #003a52;
+    background: rgba(0,0,0,0.82);
+    padding: 40px 28px 36px;
+  }
+
+  .title-main {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1.6rem, 5vw, 2.8rem);
+    line-height: 1.4;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #ff4fcb, #00e5ff, #ffe600, #ff4fcb);
+    background-size: 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradShift 3s linear infinite;
+    text-shadow: none;
+    margin-bottom: 24px;
+  }
+
+  @keyframes gradShift {
+    0%   { background-position: 0%; }
+    100% { background-position: 300%; }
+  }
+
+  .title-sub {
+    font-family: 'VT323', monospace;
+    font-size: clamp(1.2rem, 3.5vw, 1.55rem);
+    color: #aef9ff;
+    margin-bottom: 36px;
+    line-height: 1.5;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .pixel-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(0.7rem, 2.5vw, 1rem);
+    background: var(--cyan);
+    color: #0a0a1a;
+    border: none;
+    padding: 14px 32px;
+    cursor: pointer;
+    box-shadow: 5px 5px 0 #005f7a;
+    transition: transform 0.07s, box-shadow 0.07s;
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pixel-btn:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 3px 3px 0 #005f7a;
+  }
+  .pixel-btn:active {
+    transform: translate(5px, 5px);
+    box-shadow: 0px 0px 0 #005f7a;
+  }
+
+  /* Crédito @Feborizar */
+  .menu-credit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .febo-logo {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    opacity: 0.7;
+  }
+  .febo-handle {
+    font-family: 'VT323', monospace;
+    font-size: clamp(1rem, 3vw, 1.2rem);
+    color: rgba(200, 220, 230, 0.55);
+    letter-spacing: 2px;
+  }
+
+  /* Sol decorativo giratorio */
+  .sun-deco {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    margin: 0 10px;
+    vertical-align: middle;
+    animation: spinSun 4s linear infinite;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 4px #c8960088);
+  }
+  @keyframes spinSun {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* PREGUNTA */
+  #screen-question .pixel-box {
+    padding: 24px 20px 28px;
+  }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .q-num {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(0.55rem, 2vw, 0.75rem);
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+
+  .q-bar-wrap {
+    flex: 1;
+    height: 10px;
+    background: #1a2a30;
+    border: 2px solid #003a52;
+    overflow: hidden;
+  }
+  .q-bar-fill {
+    height: 100%;
+    background: var(--cyan);
+    transition: width 0.35s ease;
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  .q-text {
+    font-family: 'VT323', monospace;
+    font-size: clamp(1.15rem, 3.5vw, 1.5rem);
+    color: #ffe600;
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt-btn {
+    font-family: 'VT323', monospace;
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    background: #0d1f28;
+    color: #aef9ff;
+    border: 3px solid #00637a;
+    padding: 11px 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, transform 0.07s;
+    line-height: 1.4;
+  }
+  .opt-btn:hover {
+    background: #00344a;
+    border-color: var(--cyan);
+    color: #ffffff;
+    transform: translateX(4px);
+  }
+  .opt-btn:active {
+    background: var(--cyan);
+    color: #0a0a1a;
+  }
+  .opt-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.6rem;
+    color: var(--cyan);
+    margin-right: 8px;
+  }
+
+  /* TRANSICIÓN */
+  #screen-transition {
+    text-align: center;
+  }
+  .trans-box {
+    border: 4px solid var(--cyan);
+    background: rgba(0,0,0,0.85);
+    padding: 48px 28px;
+    box-shadow: 8px 8px 0 #003a52;
+  }
+  .trans-text {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(0.7rem, 2.5vw, 1rem);
+    color: var(--cyan);
+    animation: blink 0.7s steps(1) infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+  }
+  .trans-dots { color: #ffe600; }
+
+  /* RESULTADO */
+  #screen-result {
+    text-align: center;
+  }
+  .result-box {
+    border: 4px solid var(--cyan);
+    background: rgba(0,0,0,0.88);
+    padding: 32px 24px 36px;
+    box-shadow: 8px 8px 0 #003a52;
+  }
+
+  .result-img {
+    width: min(220px, 60vw);
+    height: min(220px, 60vw);
+    object-fit: contain;
+    image-rendering: pixelated;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 0 16px var(--cyan));
+  }
+
+  .result-sos {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1.8rem, 7vw, 3.2rem);
+    color: #ffe600;
+    text-shadow: 4px 4px 0 #7a6000, 0 0 24px #ffe60099;
+    display: block;
+    margin-bottom: 8px;
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%,100% { text-shadow: 4px 4px 0 #7a6000, 0 0 24px #ffe60099; }
+    50%      { text-shadow: 4px 4px 0 #7a6000, 0 0 48px #ffe600cc; }
+  }
+
+  .result-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1rem, 4vw, 1.9rem);
+    color: var(--cyan);
+    text-shadow: 3px 3px 0 #003a52;
+    display: block;
+    margin-bottom: 22px;
+    line-height: 1.4;
+  }
+
+  .result-desc-box {
+    border: 3px solid #00637a;
+    background: #071318;
+    padding: 16px 18px;
+    margin-bottom: 24px;
+    text-align: left;
+    box-shadow: 4px 4px 0 #003a52;
+  }
+  .result-desc {
+    font-family: 'VT323', monospace;
+    font-size: clamp(1.1rem, 3.2vw, 1.35rem);
+    color: #d4f8ff;
+    line-height: 1.6;
+  }
+
+  .btn-retry {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(0.55rem, 2vw, 0.75rem);
+    background: transparent;
+    color: var(--cyan);
+    border: 3px solid var(--cyan);
+    padding: 12px 24px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #003a52;
+    transition: background 0.1s, color 0.1s, transform 0.07s;
+    letter-spacing: 1px;
+  }
+  .btn-retry:hover {
+    background: var(--cyan);
+    color: #0a0a1a;
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #003a52;
+  }
+
+  /* Scanlines overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.08) 0px,
+      rgba(0,0,0,0.08) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-stripes"></div>
+
+<div id="app">
+
+  <!-- PANTALLA: MENÚ -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-frame">
+      <!-- Crédito -->
+      <div class="menu-credit">
+        <img src="Febologo.png" alt="Febo logo" class="febo-logo">
+        <span class="febo-handle">@Feborizar</span>
+      </div>
+      <div class="title-main">ANIMATEST<br>ARGENTINO</div>
+      <div class="title-sub">Test de 10 preguntas para saber qué animal autóctono de Argentina sos</div>
+      <!-- Soles SVG giratorios -->
+      <svg class="sun-deco" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="8" fill="#c8960c"/>
+        <g stroke="#f0c040" stroke-width="2.5" stroke-linecap="round">
+          <line x1="20" y1="2"  x2="20" y2="8"/>
+          <line x1="20" y1="32" x2="20" y2="38"/>
+          <line x1="2"  y1="20" x2="8"  y2="20"/>
+          <line x1="32" y1="20" x2="38" y2="20"/>
+          <line x1="6.7"  y1="6.7"  x2="11.2" y2="11.2"/>
+          <line x1="28.8" y1="28.8" x2="33.3" y2="33.3"/>
+          <line x1="33.3" y1="6.7"  x2="28.8" y2="11.2"/>
+          <line x1="11.2" y1="28.8" x2="6.7"  y2="33.3"/>
+        </g>
+      </svg>
+      <button class="pixel-btn" onclick="startTransition()">INICIAR TEST</button>
+      <svg class="sun-deco" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="8" fill="#c8960c"/>
+        <g stroke="#f0c040" stroke-width="2.5" stroke-linecap="round">
+          <line x1="20" y1="2"  x2="20" y2="8"/>
+          <line x1="20" y1="32" x2="20" y2="38"/>
+          <line x1="2"  y1="20" x2="8"  y2="20"/>
+          <line x1="32" y1="20" x2="38" y2="20"/>
+          <line x1="6.7"  y1="6.7"  x2="11.2" y2="11.2"/>
+          <line x1="28.8" y1="28.8" x2="33.3" y2="33.3"/>
+          <line x1="33.3" y1="6.7"  x2="28.8" y2="11.2"/>
+          <line x1="11.2" y1="28.8" x2="6.7"  y2="33.3"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- PANTALLA: TRANSICIÓN -->
+  <div id="screen-transition" class="screen">
+    <div class="trans-box">
+      <div class="trans-text">CARGANDO<span class="trans-dots">...</span></div>
+    </div>
+  </div>
+
+  <!-- PANTALLA: PREGUNTA -->
+  <div id="screen-question" class="screen">
+    <div class="pixel-box">
+      <div class="q-header">
+        <span class="q-num" id="q-num-label">01 / 10</span>
+        <div class="q-bar-wrap">
+          <div class="q-bar-fill" id="q-bar" style="width:10%"></div>
+        </div>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options-grid" id="options-grid"></div>
+    </div>
+  </div>
+
+  <!-- PANTALLA: RESULTADO -->
+  <div id="screen-result" class="screen">
+    <div class="result-box">
+      <img id="result-img" class="result-img" src="" alt="Animal resultado">
+      <span class="result-sos">SOS</span>
+      <span class="result-name" id="result-name"></span>
+      <div class="result-desc-box">
+        <div class="result-desc" id="result-desc"></div>
+      </div>
+      <button class="btn-retry" onclick="resetTest()">&#9654; VOLVER A JUGAR</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATOS
+// ─────────────────────────────────────────────
+
+const SUJETOS = {
+  1: {
+    nombre: "Carpincho",
+    img: "Carpincho test.png",
+    desc: "Sos un Carpincho o Capybara conocido científicamente como Hydrochoerus hydrochaeris. Te moves como las aguas que nadas, amigable y amable con todos, tenés una habilidad social increíble. Abrazas conejos y cabalgas cocodrilos. Te juntas con aquellas personas que son tímidas y con las atrevidas. Adaptarte a esto es una ventaja, pero conlleva una advertencia: La ingenuidad le abre las puertas a la injusticia, el criterio le cierra las puertas."
+  },
+  2: {
+    nombre: "Hornero",
+    img: "Hornero test.png",
+    desc: "Sos un/a Hornero laburante, conocido científicamente como Furnarius rufus. Trabajo, trabajo, trabajo, solo pensas en ser constructivo/a. Amaneces para trabajar y dormis pensando en el trabajo. Tu espíritu del esfuerzo es admirable y digno de inspiración para otras personas. Todo lo lograste con mérito, construiste el nido con pura fuerza de voluntad inquebrantable y solo pensas como mejorar o perfeccionar cualquier técnica. Es una ventaja ser constructivo y estar ocupado/a en la disciplina, pero también conlleva una advertencia: El estrés seca el alma. El descanso y la reflexión hidratan el alma."
+  },
+  3: {
+    nombre: "Yaguareté",
+    img: "Yaguarete test.png",
+    desc: "Sos un Yaguareté conocido científicamente como Panthera onca. Buscas el desafío constante, estás al acecho de cualquier objetivo. Te gusta estar entre la selva del peligro y el obstáculo para sentir que sos quién domina el terreno. Querés ser siempre N°1 y Primer Puesto en todo aquello que tenga prestigio o aquello que te gusta hacer. Ganar, ganar y ganar. La derrota no es una opción. Ser competitivo es una ventaja para la supervivencia, pero conlleva una advertencia: La terquedad paraliza en la derrota, el aprendizaje vence la parálisis."
+  },
+  4: {
+    nombre: "Pingüino",
+    img: "Pinguino test.png",
+    desc: "Sos un Pingüino Patagónico o Pingüino de Magallanes conocido científicamente como Spheniscus magellanicus (aunque también podrías ser un Pingüino Emperador). Sos el alma de la fiesta, la diversión y la alegría es tu fuerte. Al igual qué un pingüino, te deslizas en el hielo de las aventuras y siempre buscas algo para quitar el aburrimiento. Haces planes para vos o las demás personas. Escapas de la monotonía y la automatización, buscando cosas nuevas para hacer. Vivis en el entrenamiento y te rodeas del ocio que te gusta. Saber tomar la vida con pasión y disfrutarla es una ventaja para evitar el estrés y la amargura, pero conlleva una advertencia: La desorientación lleva al abismo, el mapa es la disciplina."
+  },
+  5: {
+    nombre: "Yarará",
+    img: "Yarara test.png",
+    desc: "Sos una Yarará ñata conocida científicamente como Bothrops ammodytoides. Sos transparente como sos, no te importa decir lo que pensas y ser frontal. No tenes miedo a las repercusiones, aún sí quedas en soledad. El orgullo esta por encima de todo y necesitas constantemente saber cosas. Estás al tanto de las últimas novedades, sos una máquina de absorber información y procesarla. Aprendes rápido y te adelantas a los hechos con precisión, de hecho el juicio, la precisión y la velocidad de detección o acción son tu fuerte. Ser frontal y preciso en el juicio es una ventaja para tener criterio en la vida, pero también conlleva una advertencia: El veneno sale por la boca, el silencio es el antídoto."
+  },
+  6: {
+    nombre: "Cóndor Andino",
+    img: "Condor test.png",
+    desc: "Sos un Cóndor Andino conocido científicamente como Vultur gryphus. Sos la observación, el análisis y el cálculo de las cosas a tu alrededor. La matemática y la lógica son tu fuerte. Medis consecuencias, actos y reacciones. Pensas las cosas en frío y no te dejas llevar por las pasiones o impulsos. Mientras todos están distraídos con cosas mundanas y pasiones banales, vos usas el silencio y progresas en tu vida calculando cada paso en la oscuridad. Gastas lo mínimo y ahorras dinero, solo ves lo social como un factor de cálculo. La ventaja es que no te distraes en obstáculos, logrando tu prosperidad, pero conlleva una advertencia: La traición florece en la carroña, sus espinas hieren a quién se alimenta con oportunismo."
+  },
+  7: {
+    nombre: "Aguará Guazú",
+    img: "Aguara test.png",
+    desc: "Sos un Aguará Guazú conocido científicamente como Chrysocyon brachyurus. Te mueves con astucia, sabes como adaptarte perfectamente a cualquier situación y eso te salva de las situaciones difíciles. Sabes como manejar las cosas, tenes conocimiento pleno de como actuar cuando las cosas se dificultan. Sabes cuando es el momento de ser pragmático/a, apasionado/a, introvertido/a o extrovertido/a. Eres flexible y adaptable. Dominas la vida, la vida no te domina. Sos el ingenio y todos te piden ayuda para resolver problemas (y los resolves). Ser despierto/a y audaz es una ventaja, evita la acumulación de problemas y crea nuevas soluciones. Pero, conlleva una advertencia: El engaño empuja a un pozo a la verdad. Sin saberlo, el engaño siempre estuvo atado a la verdad, cayendo con ella."
+  },
+  8: {
+    nombre: "Ballena Franca Austral",
+    img: "Ballena test.png",
+    desc: "Sos una Ballena Franca Austral, sos el amo/a del Océano y de las aguas. Conocida científicamente como Eubalaena australis. Sos la grandeza y lo solemne, tu magna presencia es sinónimo de seguridad. Sos la seguridad encarnada, la autoridad de todos los animales y ley que los reina. No tenes rival que desafie tu palabra ni tu ley; desde el cazador a la presa, todos te respetan. El respeto que te tienen trasciende diferencias. Estás tan seguro/a de vos mismo que absolutamente nada te afecta, sea lo bueno o lo malo. No te dejas guiar por el triunfo o el fracaso, ya que sabes perfectamente como afrontarlo. Todos buscan tus consejos y tu sabiduría, todos quieren emular tu firmeza y determinación para decidir, siendo una ventaja para poder avanzar en la vida y no caer en la desesperación. Pero conlleva una advertencia: Encallar en la incertidumbre es producto de la absoluta seguridad de qué el agua es infinita."
+  }
+};
+
+const PREGUNTAS = [
+  {
+    texto: "Estás hablando tranquilamente sobre gustos personales con otra persona: animé, videojuegos, fútbol o cualquier tema. La otra persona dice que le encanta algo que vos odias, ¿qué decís vos?",
+    opciones: [
+      { letra: "A", texto: "Esta bien, ¿qué debería hacer?. Sí es feliz...", sujetos: [1, 8] },
+      { letra: "B", texto: '"Gustos son gustos". Y aportas tus gustos sin críticas.', sujetos: [2, 7] },
+      { letra: "C", texto: '"Respeto tu opinión equivocada". Y te burlas.', sujetos: [3, 6] },
+      { letra: "D", texto: "Lo quiero preso", sujetos: [4, 5] }
+    ]
+  },
+  {
+    texto: "Una persona te hace una broma incomoda criticandote, ¿cómo reaccionas?",
+    opciones: [
+      { letra: "A", texto: '"Es cierto, debo mejorar". No te afecta, pero tampoco reaccionas, te da exactamente igual.', sujetos: [2, 8] },
+      { letra: "B", texto: "Le devuelves una broma, te gustan las bromas.", sujetos: [3, 1] },
+      { letra: "C", texto: "Solo te reís", sujetos: [4, 7] },
+      { letra: "D", texto: "Te enojas y esperas que atraviese un momento vulnerable para burlarte como venganza.", sujetos: [5, 6] }
+    ]
+  },
+  {
+    texto: "Estás en el trabajo, tu compañero es muy disciplinado y vos no. Pero, un día estas con tu compañero y no puede avanzar con una tarea que vos sabes hacer bien. ¿Qué haces?",
+    opciones: [
+      { letra: "A", texto: "Lo tranquilizas y le decís que vos lo haces", sujetos: [3, 8] },
+      { letra: "B", texto: "Le decís que lo arreglarán juntos. Planeas momentos y piensas que podrán ser amigos.", sujetos: [4, 2] },
+      { letra: "C", texto: '"Deja de llorar, dale vos podes". Lo animas, pero tampoco haces nada', sujetos: [5, 1] },
+      { letra: "D", texto: "Pactas ayudarlo bajo la condición de que él un día haga tu trabajo cuando vos lo pidas o lo acusaras.", sujetos: [6, 7] }
+    ]
+  },
+  {
+    texto: "Estás en un apocalipsis zombie ¿Qué te identifica más?",
+    opciones: [
+      { letra: "A", texto: "¡Es lo que siempre quise! No me importa morir. ¡Todos los alfajores ahora son míos!", sujetos: [4, 8] },
+      { letra: "B", texto: "No confío en nadie, yo sobrevivo en soledad. A lo qué se mueva lo mato, este vivo o muerto.", sujetos: [5, 3] },
+      { letra: "C", texto: "Conseguí la cura para la humanidad, pero de una forma inmoral que no me enorgullece.", sujetos: [6, 2] },
+      { letra: "D", texto: "¡Yo seré quién lidere a la humanidad! Planeo formas para unir grupos separados y peleados entre sí.", sujetos: [7, 1] }
+    ]
+  },
+  {
+    texto: "Una persona de tu entorno nunca presta atención o tiene desinterés por las cosas. Una vez más, actúa con torpeza arruinando las cosas ¿Cómo reaccionas?",
+    opciones: [
+      { letra: "A", texto: 'Lo retas y le decís: "avispate o la vida te va a comer".', sujetos: [5, 8] },
+      { letra: "B", texto: "Aprovechas para contarle a otras personas y reírte a sus espaldas.", sujetos: [6, 4] },
+      { letra: "C", texto: "Haces un pacto de Premio/Sanción. La próxima vez: si lo hace bien tiene premio, si lo hace mal tiene una sanción.", sujetos: [7, 3] },
+      { letra: "D", texto: "Le enseñas como hacer las cosas. Lo más seguro es que no cambiará, pero tenes fé.", sujetos: [1, 2] }
+    ]
+  },
+  {
+    texto: "Sos delantero/a en un partido de fútbol, el defensor te persigue por todos lados. ¿Cómo actúas?",
+    opciones: [
+      { letra: "A", texto: "Buscas que te haga una falta cerca del arco para conseguir un penal.", sujetos: [6, 8] },
+      { letra: "B", texto: "Lo provocas para que se enoje, cometa un error, le saquen tarjeta roja y lo echen.", sujetos: [7, 5] },
+      { letra: "C", texto: "Intentas que se lleven bien y hacer bromas, sos solemne en el deporte.", sujetos: [1, 4] },
+      { letra: "D", texto: 'Buscas formas distintas de superarlo y mejorar, dejandolo atrás, tirando "magia" o caños.', sujetos: [2, 3] }
+    ]
+  },
+  {
+    texto: "Vivis en el año 1840 D.C., tenés una competencia con otras personas en la búsqueda de un tesoro. ¿Qué serías?",
+    opciones: [
+      { letra: "A", texto: "Soy pistolero/a y arqueólogo/a, me llevo bien con los locales de la región", sujetos: [7, 8] },
+      { letra: "B", texto: "Soy pirata, tengo embarcaciones bajo mi mando.", sujetos: [1, 6] },
+      { letra: "C", texto: "Soy inventor, construyo una máquina a vapor grande para pilotearla", sujetos: [2, 5] },
+      { letra: "D", texto: "Soy un/a ninja, me muevo en la oscuridad y soy amo del sigilo.", sujetos: [3, 4] }
+    ]
+  },
+  {
+    texto: "Una persona X te cuenta un secreto de otra persona Y. ¿Quién sos?",
+    opciones: [
+      { letra: "A", texto: '"Tranqui, no se lo voy a decir a nadie. Soy de confianza".', sujetos: [1, 8] },
+      { letra: "B", texto: '"Por favor, no me cuentes secretos ajenos. No quiero problemas".', sujetos: [2, 7] },
+      { letra: "C", texto: "No dices nada. Luego le cuentas a la otra persona Y, lo que dijo X, a cambio de un beneficio personal.", sujetos: [3, 6] },
+      { letra: "D", texto: "CONTAME MÁS. ¡ME GUSTA EL CHISME! ¡VIVO POR EL CHISME!", sujetos: [4, 5] }
+    ]
+  },
+  {
+    texto: "¿Qué planes te gusta hacer con seres cercanos?",
+    opciones: [
+      { letra: "A", texto: "Puzzles, manualidades, arreglar la casa juntos, juegos de mesa.", sujetos: [2, 8] },
+      { letra: "B", texto: "Vamos a los juegos de maquinitas, al bowling, al pool, juguemos un deporte.", sujetos: [3, 1] },
+      { letra: "C", texto: "Cine, restaurante, paseo. Cosas tranquilas.", sujetos: [4, 7] },
+      { letra: "D", texto: "¿Planes?, no. Salvo que me pagues...", sujetos: [5, 6] }
+    ]
+  },
+  {
+    texto: "¿Qué temática te gusta más en videojuegos?",
+    opciones: [
+      { letra: "A", texto: "Terror y Horror", sujetos: [3, 8] },
+      { letra: "B", texto: "Simuladores, Granja, Acumular experiencia. Cómo me gusta el simulador de albañil.", sujetos: [4, 2] },
+      { letra: "C", texto: "Aventura, Plataformero, Fantasía o Disparos.", sujetos: [5, 1] },
+      { letra: "D", texto: "Juegos de Azar, Juegos de mesa, Deportes o Carreras.", sujetos: [6, 7] }
+    ]
+  }
+];
+
+// ─────────────────────────────────────────────
+// ESTADO
+// ─────────────────────────────────────────────
+
+let puntos = {};
+let preguntaActual = 0;
+
+function resetTest() {
+  puntos = { 1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0 };
+  preguntaActual = 0;
+  showScreen('screen-menu');
+}
+
+// ─────────────────────────────────────────────
+// PANTALLAS
+// ─────────────────────────────────────────────
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startTransition() {
+  puntos = { 1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0 };
+  preguntaActual = 0;
+  showScreen('screen-transition');
+  setTimeout(() => {
+    renderPregunta();
+    showScreen('screen-question');
+  }, 1200);
+}
+
+// ─────────────────────────────────────────────
+// PREGUNTAS
+// ─────────────────────────────────────────────
+
+function renderPregunta() {
+  const p = PREGUNTAS[preguntaActual];
+  const num = preguntaActual + 1;
+
+  document.getElementById('q-num-label').textContent =
+    String(num).padStart(2,'0') + ' / 10';
+  document.getElementById('q-bar').style.width = (num * 10) + '%';
+  document.getElementById('q-text').textContent = p.texto;
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  p.opciones.forEach(op => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-label">[${op.letra}]</span>${op.texto}`;
+    btn.onclick = () => elegirOpcion(op.sujetos);
+    grid.appendChild(btn);
+  });
+}
+
+function elegirOpcion(sujetos) {
+  sujetos.forEach(s => puntos[s]++);
+  preguntaActual++;
+  if (preguntaActual < PREGUNTAS.length) {
+    renderPregunta();
+  } else {
+    mostrarResultado();
+  }
+}
+
+// ─────────────────────────────────────────────
+// RESULTADO
+// ─────────────────────────────────────────────
+
+function mostrarResultado() {
+  // Encontrar el sujeto con más puntos
+  let maxPts = -1;
+  let ganador = 1;
+  for (let s = 1; s <= 8; s++) {
+    if (puntos[s] > maxPts) {
+      maxPts = puntos[s];
+      ganador = s;
+    }
+  }
+
+  const suj = SUJETOS[ganador];
+  document.getElementById('result-img').src = suj.img;
+  document.getElementById('result-img').alt = suj.nombre;
+  document.getElementById('result-name').textContent = suj.nombre.toUpperCase();
+  document.getElementById('result-desc').textContent = suj.desc;
+
+  showScreen('screen-result');
+}
+
+// Init
+resetTest();
+</script>
+</body>
+</html>
